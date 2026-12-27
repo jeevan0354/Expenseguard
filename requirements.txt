@@ -1,0 +1,2 @@
+# For the website online, which stores accounts in MongoDB Atlas. The notebooks use requirements-notebooks.txt.
+pymongo>=4.9

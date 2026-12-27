@@ -1,0 +1,7 @@
+*.ipynb
+/reports
+/src
+/data
+/outputs
+/userdata
+/requirements-notebooks.txt

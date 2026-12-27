@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "mkdir -p public && cp frontend/*.js frontend/*.css public/",
+  "outputDirectory": "public",
+  "regions": ["bom1"],
+  "functions": { "api/index.py": { "includeFiles": "frontend/*.html", "maxDuration": 120 } },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+}

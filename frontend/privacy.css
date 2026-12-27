@@ -1,0 +1,9 @@
+/* Privacy policy page. */
+:root{color-scheme:light}*{box-sizing:border-box;margin:0}
+body{color:#14171f;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f5fb}
+header{color:#fff;padding:calc(28px + env(safe-area-inset-top)) max(22px,calc(50vw - 360px)) 72px;background:linear-gradient(120deg,#1a37b8,#3c4ee6 42%,#7a55dd 74%,#c2599f)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}.brand svg{width:28px;height:28px}h1{font-size:clamp(32px,6vw,44px);line-height:1.15;letter-spacing:-.03em;margin:26px 0 6px}
+main{max-width:800px;margin:-40px auto 40px;background:#fff;border-radius:28px;padding:36px 40px;box-shadow:0 24px 60px #1a2a7a24}
+h2{font-size:21px;letter-spacing:-.01em;margin:30px 0 6px}ul{padding-left:22px}li{margin:6px 0}a{color:#2447d8;overflow-wrap:anywhere}:focus-visible{outline:3px solid #86a0ff;outline-offset:2px;border-radius:4px}
+.back{margin-top:34px}.back a{display:inline-block;color:#fff;text-decoration:none;font-weight:650;padding:12px 22px;border-radius:14px;background:linear-gradient(100deg,#2447d8,#5a55e2 55%,#8a55d0)}
+@media(max-width:860px){main{margin:-40px 12px 24px;padding:26px 22px;border-radius:24px}}

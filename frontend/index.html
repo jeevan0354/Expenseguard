@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExpenseGuard India</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="gem" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#4285f4"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient></svg>
+<header class="top">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 6.5v9C28 23 22.8 28 16 30 9.2 28 4 23 4 15.5v-9z" fill="#2447d8"/><path d="m10.5 16 4 4 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ExpenseGuard India</span></a>
+  <ol id="stepper" class="stepper" aria-label="Steps">
+    <li><button type="button" data-go="start"><i>1</i>Upload</button></li>
+    <li><button type="button" data-go="report" disabled><i>2</i>Report</button></li>
+    <li><button type="button" data-go="review" disabled><i>3</i>Details</button></li>
+  </ol>
+  <div class="top-end">
+    <button id="bot-open" type="button" aria-label="Expense Assistant"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.9 6 4.6 9.6 10.5 10.5C16.6 12.9 12.9 16.6 12 22.5 11.1 16.6 7.4 12.9 1.5 12 7.4 11.1 11.1 7.5 12 1.5z" fill="url(#gem)"/></svg><span>Expense Assistant</span></button>
+    <div id="account" class="account" hidden><button id="account-open" type="button" aria-expanded="false" aria-controls="account-menu" aria-label="Your account"></button><div id="account-menu" class="account-menu" hidden><strong id="account-name"></strong><span id="account-email"></span><button id="profile-open" class="primary" type="button">Profile dashboard</button><button id="sign-out" type="button">Sign out</button></div></div>
+  </div>
+</header>
+<p id="notice" role="alert" hidden></p>
+
+<main>
+  <section id="start" class="start">
+    <div class="hero"><span class="blob one"></span><span class="blob two"></span><span class="blob three"></span>
+    <div class="hero-text">
+      <p id="welcome" class="welcome" hidden></p>
+      <h1>Find the inappropriate transactions in your file</h1>
+      <p class="lead">Upload a CSV or Excel file. Unusual rows are flagged for you, with the reason and what to check.</p>
+      <div id="drop" class="drop">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 36h-2a9 9 0 0 1-1-17.9A13 13 0 0 1 36 16a10 10 0 0 1 1 20h-3M24 42V24m-7 7 7-7 7 7" fill="none" stroke="#2447d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <strong>Drop your file here</strong>
+        <span>Payments or company accounts, in CSV or Excel, up to 500 MB</span>
+        <label class="button primary" for="file">Choose file</label><input id="file" class="file" type="file" accept=".csv,.xlsx,.xls,.tsv,.txt,.htm,.html">
+      </div>
+      <p id="message" role="status"></p>
+      <p class="under">Your file stays on this computer. Part of the results is sent out only if AI is connected and you use it. <button id="template" class="link" type="button">Download a blank template</button></p>
+    </div>
+    <svg class="art" viewBox="0 0 460 400" aria-hidden="true">
+      <rect x="46" y="26" width="330" height="352" rx="16" fill="#dfe5fb"/><rect x="28" y="12" width="330" height="352" rx="16" fill="#fff" stroke="#d5dae6" stroke-width="2"/>
+      <path d="M28 28a16 16 0 0 1 16-16h298a16 16 0 0 1 16 16v32H28z" fill="#2447d8"/><g fill="#fff"><rect x="52" y="32" width="58" height="9" rx="4.5"/><rect x="146" y="32" width="76" height="9" rx="4.5"/><rect x="272" y="32" width="58" height="9" rx="4.5"/></g>
+      <g fill="#cfd5e1"><rect x="82" y="86" width="96" height="9" rx="4.5"/><rect x="270" y="86" width="60" height="9" rx="4.5"/><rect x="82" y="130" width="74" height="9" rx="4.5"/><rect x="284" y="130" width="46" height="9" rx="4.5"/><rect x="82" y="238" width="88" height="9" rx="4.5"/><rect x="278" y="238" width="52" height="9" rx="4.5"/><rect x="82" y="334" width="80" height="9" rx="4.5"/><rect x="288" y="334" width="42" height="9" rx="4.5"/></g>
+      <g fill="none" stroke="#178a55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m52 90 5 5 9-10M52 134l5 5 9-10M52 242l5 5 9-10M52 338l5 5 9-10"/></g>
+      <g class="hit"><rect x="40" y="162" width="306" height="50" rx="9" fill="#fde7e8"/><circle cx="60" cy="187" r="11" fill="#d92d3a"/><path d="M60 181v6m0 4.5v.1" stroke="#fff" stroke-width="3" stroke-linecap="round"/><g fill="#d92d3a"><rect x="82" y="182" width="104" height="10" rx="5"/><rect x="262" y="182" width="68" height="10" rx="5"/></g></g>
+      <g class="hit two"><rect x="40" y="266" width="306" height="42" rx="9" fill="#fff6d6"/><circle cx="60" cy="287" r="11" fill="#f2b600"/><path d="M60 281v6m0 4.5v.1" stroke="#fff" stroke-width="3" stroke-linecap="round"/><g fill="#d9a200"><rect x="82" y="282" width="78" height="10" rx="5"/><rect x="274" y="282" width="56" height="10" rx="5"/></g></g>
+      <g class="glass"><path d="m372 226 50 58" stroke="#14171f" stroke-width="20" stroke-linecap="round"/><circle cx="336" cy="182" r="58" fill="#fff" fill-opacity=".3" stroke="#14171f" stroke-width="12"/></g>
+    </svg>
+    </div>
+    <ol class="flow">
+      <li><svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m-4.5 4.5L12 5l4.5 4.5M5 16v3h14v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Upload</strong>Choose your file. The columns are worked out for you.</li>
+      <li><svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Report</strong>Get the flagged and unflagged lists with reasons and graphs. Nothing to fill in.</li>
+      <li><svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11m5 9V5m5 15v-7m5 7V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Details</strong>Open any item to see its graphs and how to check it.</li>
+    </ol>
+  </section>
+
+  <section id="busy" class="busy" hidden>
+    <div class="busy-head"><h1>Analysing your file</h1><ol id="stages" aria-live="polite"></ol></div>
+    <div class="skeleton" aria-hidden="true">
+      <div class="sk-tiles"><i></i><i></i><i></i><i></i></div>
+      <div class="sk-card"><b></b><i></i><i></i></div>
+      <div class="sk-card"><b></b><i></i><i></i></div>
+      <div class="sk-card"><b></b><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section id="review" class="review" hidden>
+    <div class="lead-row banner slim">
+      <div><h1 id="title"></h1><p id="subtitle"></p></div>
+      <label class="inline">Year <select class="view"></select></label>
+      <button class="primary" type="button" data-go="report">Back to report</button>
+    </div>
+    <div id="groups" class="groups" role="group" aria-label="Choose which items to see"></div>
+    <div class="work">
+      <section class="panel list" aria-label="Items">
+        <div class="tools"><label class="search"><span class="file">Search</span><input id="search" type="search" placeholder="Search by name" autocomplete="off"></label><div class="switch" role="group" aria-label="View"><button id="as-list" type="button" aria-pressed="true">List</button><button id="as-chart" type="button" aria-pressed="false">Graphs</button></div></div>
+        <div id="chips" class="chips"></div>
+        <div id="list" class="rows"></div>
+        <div id="picture" class="picture" hidden><section class="graph"><h3>Everything in the file</h3><p id="picture-help"></p><canvas id="chart" class="chart"></canvas><p class="key"><span class="k-high">High risk</span><span class="k-medium">Medium risk</span><span class="k-other">Not flagged</span></p><p id="picture-note"></p></section><div id="overview"></div></div>
+      </section>
+      <article id="detail" class="panel detail" aria-label="Selected item">
+        <div class="detail-nav"><button id="back" type="button">Back to list</button><span id="place"></span><button id="prev" type="button" aria-label="Previous item">‹</button><button id="next" type="button" aria-label="Next item">›</button></div>
+        <div id="detail-body" tabindex="-1"></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="report" class="report" hidden>
+    <div class="lead-row banner"><div id="report-ring" class="ring"></div><div><h1 id="report-title"></h1><p id="report-sub"></p></div><label class="inline no-print">Year <select class="view"></select></label><div class="actions"><button id="print" class="primary" type="button">Print or save as PDF</button></div></div>
+    <div id="alerts" class="alerts"></div>
+    <section class="panel"><div id="outcome"></div><div id="downloads" class="downloads no-print"></div></section>
+    <div id="tabs" class="tabs no-print" role="group" aria-label="Parts of the report"></div>
+    <section id="tab-flagged" class="panel"><h2>Flagged report</h2><p class="score-help"></p><div id="flagged-list"></div></section>
+    <section id="tab-rest" class="panel"><h2>Unflagged report</h2><p class="score-help"></p><div id="rest-list"></div></section>
+    <section id="tab-graphs" class="panel"><h2>Graphs</h2><div id="report-graphs" class="graphs"></div></section>
+    <section class="panel"><h2>About this file</h2><div id="about" class="about"></div></section>
+  </section>
+  <section id="profile" class="profile" hidden>
+    <div class="banner hello-card"><span id="profile-badge" class="badge" aria-hidden="true"></span>
+      <div class="who-is"><h1 id="profile-title"></h1><p id="profile-company"></p><p id="profile-email"></p><p id="profile-about"></p></div>
+      <div class="hello-do"><button type="button" class="primary" data-go="start">Analyse a new file</button><button id="profile-out" type="button">Sign out</button></div>
+      <div class="complete"><p id="complete-text"></p><div id="complete-bar" role="img"><i></i></div></div>
+    </div>
+    <ul class="totals" aria-label="Your totals">
+      <li class="blue"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b id="sum-files">0</b>Files analysed</li>
+      <li class="green"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b id="sum-checked">0</b>Items checked</li>
+      <li class="yellow"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4m0 1c4-2.5 7 2.5 12 0v9c-5 2.5-8-2.5-12 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b id="sum-flagged">0</b>Items flagged</li>
+      <li class="red"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v8.5m0 4.5v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b id="sum-high">0</b>High risk</li>
+    </ul>
+    <div class="dash">
+      <div class="dash-main">
+        <section id="files-card" class="panel"><div class="card-head"><span class="tile-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h2>Previous files</h2><p>Open a report again, or remove it from your list.</p></div></div><p id="note-files" class="note" role="status" hidden></p><div id="files-list"></div><p class="soft small-print">Your account keeps only this summary. A copy of each file under 50 MB, for the last 10 files, stays in this browser so that you can open it again. On a shared computer, remove files you do not want others to find.</p></section>
+        <section id="share-card" class="panel" hidden><div class="card-head"><span class="tile-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11m5 9V5m5 15v-7m5 7V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h2>How much was flagged</h2><p>The share of flagged items in your latest files.</p></div></div><div id="share-graph"></div></section>
+      </div>
+      <div class="dash-side">
+        <section class="panel"><div class="card-head"><span class="tile-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h2>My details</h2><p>Only you can see these.</p></div></div><p id="note-me" class="note" role="status" hidden></p><form id="me-form"><div class="pair"><div><label for="new-name">Full name</label><input id="new-name" name="name" type="text" maxlength="80" autocomplete="name"></div><div><label for="d-role">Your role</label><input id="d-role" name="role" type="text" maxlength="80" autocomplete="organization-title" placeholder="Auditor, accountant, student"></div><div><label for="d-phone">Phone</label><input id="d-phone" name="phone" type="text" maxlength="20" autocomplete="tel" inputmode="tel"></div></div><button class="primary" type="submit">Save my details</button></form></section>
+        <section class="panel"><div class="card-head"><span class="tile-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M6 21V4h8v17M14 9h4v12M9 8h2M9 12h2M9 16h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h2>Company</h2><p>Optional. The name is added to your reports.</p></div></div><p id="note-company" class="note" role="status" hidden></p><form id="company-form"><div class="pair"><div><label for="d-company">Company name</label><input id="d-company" name="company" type="text" maxlength="120" autocomplete="organization"></div><div><label for="d-industry">Industry</label><select id="d-industry" name="industry"><option value="">Choose</option><option>Accounting and audit</option><option>Banking and finance</option><option>Construction and real estate</option><option>Education</option><option>Food and hospitality</option><option>Government</option><option>Healthcare and pharma</option><option>IT and software</option><option>Logistics and transport</option><option>Manufacturing</option><option>Media</option><option>Retail and e-commerce</option><option>Other</option></select></div><div><label for="d-gstin">GSTIN</label><input id="d-gstin" name="gstin" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="22AAAAA0000A1Z5"></div><div><label for="d-website">Website</label><input id="d-website" name="website" type="text" maxlength="120" autocomplete="url" inputmode="url" autocapitalize="none" placeholder="example.com"></div><div><label for="d-city">City</label><input id="d-city" name="city" type="text" maxlength="80" autocomplete="address-level2"></div><div><label for="d-state">State or territory</label><select id="d-state" name="state"><option value="">Choose</option><option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Andaman and Nicobar Islands</option><option>Chandigarh</option><option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option><option>Jammu and Kashmir</option><option>Ladakh</option><option>Lakshadweep</option><option>Puducherry</option></select></div></div><button class="primary" type="submit">Save company details</button></form></section>
+        <section class="panel"><div class="card-head"><span class="tile-icon pink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h2>Password</h2><p>Changing it signs out your other devices.</p></div></div><p id="note-password" class="note" role="status" hidden></p><p id="no-password" class="soft" hidden>You sign in with Google, so there is no password to change.</p><form id="password-form"><input type="text" id="password-user" autocomplete="username" hidden><div class="pair"><div><label for="old-password">Current password</label><input id="old-password" type="password" autocomplete="current-password" maxlength="128"></div><div><label for="new-password">New password</label><input id="new-password" type="password" autocomplete="new-password" maxlength="128"></div></div><p class="soft">At least 8 characters.</p><button class="primary" type="submit">Change password</button></form></section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<aside id="bot" role="dialog" aria-label="Expense Assistant" hidden>
+  <div class="bot-top"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.9 6 4.6 9.6 10.5 10.5C16.6 12.9 12.9 16.6 12 22.5 11.1 16.6 7.4 12.9 1.5 12 7.4 11.1 11.1 7.5 12 1.5z" fill="url(#gem)"/></svg><div><h2>Expense Assistant</h2><p id="bot-live"></p></div><button id="bot-shut" type="button">Close</button></div>
+  <div id="bot-log" aria-live="polite"></div>
+  <div id="bot-chips"></div>
+  <form id="bot-form"><label class="file" for="bot-input">Your question</label><input id="bot-input" type="text" maxlength="1000" placeholder="Ask Expense Assistant" autocomplete="off"><button id="bot-send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect class="halt" x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button></form>
+  <p id="bot-about"></p>
+</aside>
+<div id="tip" role="tooltip" hidden></div>
+<noscript>ExpenseGuard needs JavaScript to check your file.</noscript>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="redflags.js"></script>
+<script src="sheet.js"></script>
+<script src="ledger.js"></script>
+<script src="learner.js"></script>
+<script src="statements.js"></script>
+<script src="chart.js"></script>
+<script src="guide.js"></script>
+<script src="assistant.js"></script>
+<script src="common.js"></script>
+<script src="graphs.js"></script>
+<script src="payments.js"></script>
+<script src="accounts.js"></script>
+<script src="review.js"></script>
+<script src="profile.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

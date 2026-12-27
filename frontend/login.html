@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b40cf">
+<title>Sign in – ExpenseGuard India</title>
+<link rel="stylesheet" href="/login.css">
+</head>
+<body>
+<main>
+  <section class="side" aria-hidden="true">
+    <span class="blob one"></span><span class="blob two"></span><span class="blob three"></span>
+    <p class="brand"><span><svg viewBox="0 0 32 32"><path d="M16 2 28 6.5v9C28 23 22.8 28 16 30 9.2 28 4 23 4 15.5v-9z" fill="#fff"/><path d="m10.5 16 4 4 7.5-8" fill="none" stroke="#3c4ee6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ExpenseGuard India</p>
+    <p class="big">Find the inappropriate transactions in your file</p>
+    <div class="cards">
+      <div class="card red"><span class="dot"><svg viewBox="0 0 24 24"><path d="M6 21V4m0 1c4-2.5 7 2.5 12 0v9c-5 2.5-8-2.5-12 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lines"><b style="width:82%"></b><b style="width:54%"></b></span><em>High risk</em></div>
+      <div class="card yellow"><span class="dot"><svg viewBox="0 0 24 24"><path d="M6 21V4m0 1c4-2.5 7 2.5 12 0v9c-5 2.5-8-2.5-12 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lines"><b style="width:64%"></b><b style="width:76%"></b></span><em>Medium risk</em></div>
+      <div class="card green"><span class="dot"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lines"><b style="width:74%"></b><b style="width:46%"></b></span><em>Looks normal</em></div>
+    </div>
+    <p class="small">Your files are analysed on your own computer.</p>
+  </section>
+  <section class="form">
+    <nav class="tabs" aria-label="Account"><a id="to-login" href="/login">Sign in</a><a id="to-signup" href="/signup">Sign up</a></nav>
+    <h1 id="title">Welcome back</h1>
+    <p id="intro">Sign in to analyse your files.</p>
+    <form id="form" novalidate>
+      <p id="problem" role="alert" hidden></p>
+      <div id="name-box" class="field" hidden><label for="name">Full name</label><div class="box"><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><input id="name" name="name" type="text" autocomplete="name" maxlength="80"></div></div>
+      <div class="field"><label for="email">Email</label><div class="box"><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4.5 6.5 12 13l7.5-6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><input id="email" name="email" type="email" autocomplete="username" maxlength="200" inputmode="email" autocapitalize="none" spellcheck="false"></div></div>
+      <div class="field"><label for="password">Password</label><div class="box secret"><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" aria-describedby="hint"><button id="reveal" type="button" aria-pressed="false">Show</button></div><div id="strength" hidden><i></i><i></i><i></i></div><p id="hint" aria-live="polite" hidden>At least 8 characters.</p></div>
+      <button id="send" type="submit"><span id="send-text">Sign in</span></button>
+    </form>
+    <p class="policy"><a href="/privacy">Privacy policy</a></p>
+  </section>
+</main>
+<noscript>Signing in needs JavaScript.</noscript>
+<script src="/login.js"></script>
+</body>
+</html>

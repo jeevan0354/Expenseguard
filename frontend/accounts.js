@@ -12,9 +12,9 @@
     const p = points.filter(d => has(d.v)); if (p.length < 2) return "";
     const w = 460, h = 150, L0 = 60, end = w - 14, vals = p.map(d => d.v).concat(range); let a = Math.min(...vals), b = Math.max(...vals); const pad = (b - a) * 0.1 || 1; a -= pad; b += pad;
     const x0 = p[0].x, x1 = p[p.length - 1].x, X = v => L0 + ((v - x0) / (x1 - x0)) * (end - L0), Y = v => 10 + ((b - v) / (b - a)) * (h - 40), hi = Math.max(...p.map(d => d.v)), lo = Math.min(...p.map(d => d.v)), marks = Y(lo) - Y(hi) > 16 ? [hi, lo] : [hi];
-    return `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="${esc(title)} by year"><rect x="${L0}" width="${end - L0}" y="${Y(range[1])}" height="${Math.max(Y(range[0]) - Y(range[1]), 1)}" fill="#e3e9fd"/>
-      ${marks.map(v => `<line x1="${L0}" x2="${end}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e5ec"/><text x="${L0 - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join("")}<polyline points="${p.map(d => X(d.x) + "," + Y(d.v)).join(" ")}" fill="none" stroke="#2447d8" stroke-width="2"/>
-      ${p.map(d => { const out = d.v < range[0] || d.v > range[1], t = `FY${d.x}: ${rupee(d.v)}${out ? ", outside the usual range" : ""}`; return `<circle cx="${X(d.x)}" cy="${Y(d.v)}" r="4.5" fill="${out ? "#d92d3a" : "#2447d8"}" stroke="#fff" stroke-width="2"/><circle cx="${X(d.x)}" cy="${Y(d.v)}" r="13" fill="transparent" tabindex="0" role="img" aria-label="${t}" data-tip="${t}"/>`; }).join("")}
+    return `<svg class="year-line" viewBox="0 0 ${w} ${h}" role="group" aria-label="${esc(title)} by year"><rect x="${L0}" width="${end - L0}" y="${Y(range[1])}" height="${Math.max(Y(range[0]) - Y(range[1]), 1)}" class="band"/>
+      ${marks.map(v => `<line x1="${L0}" x2="${end}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L0 - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join("")}<polyline points="${p.map(d => X(d.x) + "," + Y(d.v)).join(" ")}" fill="none" stroke-width="2"/>
+      ${p.map(d => { const out = d.v < range[0] || d.v > range[1], t = `FY${d.x}: ${rupee(d.v)}${out ? ", outside the usual range" : ""}`; return `<circle cx="${X(d.x)}" cy="${Y(d.v)}" r="4.5" class="at${out ? " out" : ""}" stroke-width="2"/><circle cx="${X(d.x)}" cy="${Y(d.v)}" r="13" fill="transparent" tabindex="0" role="img" aria-label="${t}" data-tip="${t}"/>`; }).join("")}
       <text x="${L0}" y="${h - 4}">FY${x0}</text><text x="${end}" y="${h - 4}" text-anchor="end">FY${x1}</text></svg>`;
   }
 

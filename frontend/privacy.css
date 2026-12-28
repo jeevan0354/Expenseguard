@@ -7,3 +7,8 @@ main{max-width:800px;margin:-40px auto 40px;background:#fff;border-radius:28px;p
 h2{font-size:21px;letter-spacing:-.01em;margin:30px 0 6px}ul{padding-left:22px}li{margin:6px 0}a{color:#2447d8;overflow-wrap:anywhere}:focus-visible{outline:3px solid #86a0ff;outline-offset:2px;border-radius:4px}
 .back{margin-top:34px}.back a{display:inline-block;color:#fff;text-decoration:none;font-weight:650;padding:12px 22px;border-radius:14px;background:linear-gradient(100deg,#2447d8,#5a55e2 55%,#8a55d0)}
 @media(max-width:860px){main{margin:-40px 12px 24px;padding:26px 22px;border-radius:24px}}
+
+/* the button for light and dark mode, and dark mode */
+.theme{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #ffffff47;background:#ffffff2b;color:#fff;display:grid;place-items:center;cursor:pointer}.theme svg{width:21px;height:21px}[data-theme=dark] .moon,html:not([data-theme=dark]) .sun{display:none}
+@media screen{[data-theme=dark]{color-scheme:dark}[data-theme=dark] body{color:#e9ecf6;background:#0b0e17}[data-theme=dark] header{background:linear-gradient(120deg,#0f1f6e,#2a35a8 42%,#54379f 74%,#87366c)}[data-theme=dark] main{background:#141927;box-shadow:0 24px 60px #0008,0 0 0 1px #283149}[data-theme=dark] a{color:#93abff}[data-theme=dark] .back a{color:#fff;background:linear-gradient(100deg,#3355ee,#6152e2 55%,#844dcc)}}
+@media print{.theme{display:none}}

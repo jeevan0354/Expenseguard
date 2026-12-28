@@ -27,6 +27,8 @@ The review is automatic. After the upload you go straight to a finished report, 
 
 Click any bar, dot or company in a graph to open the items behind it. Uploaded files stay in your browser.
 
+The sun and moon button at the top switches between **light and dark mode** on every page. Until you choose, the website follows your device. Printed reports are always light.
+
 ### Expense Assistant, powered by Gemini
 
 **Expense Assistant** opens a chat that gives audit and financial suggestions about the uploaded file: what to check first, why something was flagged, how the business could fix it, or a draft audit note. It does not give investment advice.

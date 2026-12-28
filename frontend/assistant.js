@@ -128,7 +128,7 @@
     }
     const show = open => { box.hidden = !open; $("bot-open").setAttribute("aria-expanded", open); if (open) { refresh(); $("bot-input").focus(); } else $("bot-open").focus(); };
 
-    const sending = on => { $("bot-send").classList.toggle("busy", on); $("bot-send").setAttribute("aria-label", on ? "Stop" : "Send"); };
+    const sending = on => { box.classList.toggle("working", on); $("bot-send").classList.toggle("busy", on); $("bot-send").setAttribute("aria-label", on ? "Stop" : "Send"); };
     async function viaAi(question, bubble) {
       const c = context(), { results, hide, back } = forAi(question), stop = new AbortController(); busy = stop; sending(true); let text = "";
       try {
@@ -143,10 +143,12 @@
         bubble.innerHTML = `<p class="bad">${esc(e instanceof TypeError || e instanceof SyntaxError ? "The assistant could not be reached." : e.message)}</p><div class="acts"><button type="button">Try again</button></div>`; bubble.querySelector("button").addEventListener("click", () => ask(question)); bubble.failed = true; return null;
       } finally { busy = null; sending(false); }
     }
+    /* The built-in guide answers at once. A short pause shows that it is working, and can be stopped. */
+    async function moment() { const stop = new AbortController(); busy = stop; sending(true); await new Promise(done => { setTimeout(done, 1100); stop.signal.addEventListener("abort", done); }); busy = null; sending(false); return !stop.signal.aborted; }
     async function ask(question) {
       question = question.trim().slice(0, 1000); if (!question || busy) return; refresh(); add("me", `<p>${esc(question)}</p>`); $("bot-input").value = "";
-      const bubble = add("bot", "<div class='think' role='status' aria-label='Thinking'><i></i><i></i><i></i></div>"), own = reply(question, context(), subject); let text;
-      if (ai) text = await viaAi(question, bubble); else { text = own.text; bubble.innerHTML = format(text); }
+      const bubble = add("bot", `<div class="think" role="status"><p>${context() ? "Looking through your results" : "Thinking"}</p><i></i><i></i><i></i></div>`), own = reply(question, context(), subject); let text;
+      if (ai) text = await viaAi(question, bubble); else { if (await moment()) { text = own.text; bubble.innerHTML = format(text); } else { bubble.innerHTML = "<p>Stopped.</p>"; return; } if (!bubble.isConnected) return; }
       if (own.subject) subject = own.subject;
       if (own.actions && own.actions.length && !bubble.failed) { const row = document.createElement("div"); row.className = "acts"; own.actions.forEach(a => { const b = document.createElement("button"); b.type = "button"; b.textContent = a.label; b.addEventListener("click", () => { const c = context(); if (a.ask) ask(a.ask); else if (c && c.go[a.go]) { c.go[a.go](); if (!a.go.startsWith("export") && innerWidth <= 1000) show(false); } }); row.append(b); }); bubble.append(row); }
       if (text) turns.push({ role: "user", text: question }, { role: "assistant", text }); bubble.scrollIntoView({ block: "nearest" }); if (bubble.offsetHeight > log.clientHeight) log.scrollTop = bubble.offsetTop - log.offsetTop - 8; chips();

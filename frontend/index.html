@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExpenseGuard India</title>
+<meta name="theme-color" content="#2b40cf">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,6 +19,7 @@
   </ol>
   <div class="top-end">
     <button id="bot-open" type="button" aria-label="Expense Assistant"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.9 6 4.6 9.6 10.5 10.5C16.6 12.9 12.9 16.6 12 22.5 11.1 16.6 7.4 12.9 1.5 12 7.4 11.1 11.1 7.5 12 1.5z" fill="url(#gem)"/></svg><span>Expense Assistant</span></button>
+    <button class="theme" type="button" aria-label="Switch to dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.400 1.400M17.3 17.3l1.400 1.400M5.3 18.700l1.400-1.400M17.3 6.700l1.400-1.400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="account" class="account" hidden><button id="account-open" type="button" aria-expanded="false" aria-controls="account-menu" aria-label="Your account"></button><div id="account-menu" class="account-menu" hidden><strong id="account-name"></strong><span id="account-email"></span><button id="profile-open" class="primary" type="button">Profile dashboard</button><button id="sign-out" type="button">Sign out</button></div></div>
   </div>
 </header>
@@ -123,6 +126,7 @@
 </main>
 
 <aside id="bot" role="dialog" aria-label="Expense Assistant" hidden>
+  <span class="lights" aria-hidden="true"><i></i></span>
   <div class="bot-top"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.9 6 4.6 9.6 10.5 10.5C16.6 12.9 12.9 16.6 12 22.5 11.1 16.6 7.4 12.9 1.5 12 7.4 11.1 11.1 7.5 12 1.5z" fill="url(#gem)"/></svg><div><h2>Expense Assistant</h2><p id="bot-live"></p></div><button id="bot-shut" type="button">Close</button></div>
   <div id="bot-log" aria-live="polite"></div>
   <div id="bot-chips"></div>

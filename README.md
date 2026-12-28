@@ -43,7 +43,7 @@ It also helps with what was **not** flagged, because not flagged does not mean c
 It works in two ways:
 
 - **Built-in guide (default):** answers come from the results and `guide.js`. Nothing is sent anywhere, and no key is needed.
-- **Gemini (with a key):** every answer comes live from Google's Gemini server. If Gemini cannot answer, the chat says why and offers to try again. A menu switches between Fast (Gemini 3.5 Flash-Lite), Balanced (Gemini 3.8 Flash) and Smart (Gemini Helium). If the chosen one does not respond, another answers and the chat says so.
+- **Gemini (with a key):** every answer comes live from Google's Gemini server. If Gemini cannot answer, the chat says why and offers to try again. A menu switches between Fast (Gemini 3.5 Flash-Lite), Balanced (the same model, thinking longer) and Smart (Gemini 3 Flash). If the chosen one does not respond, another answers and the chat says so.
 
 When Gemini is on, your questions and part of the results, flagged and not flagged, are sent to Google. Vendor names are replaced with codes, but company names, amounts and descriptions are sent. **On Google's free plan, Google may use this content to improve its products, so use a paid plan for confidential files.** The AI cannot add or remove a flag, and it can be wrong.
 

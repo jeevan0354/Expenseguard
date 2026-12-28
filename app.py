@@ -29,8 +29,13 @@ import auth
 PUBLIC = "--public" in sys.argv or bool(os.environ.get("VERCEL"))
 PORT = int(os.environ.get("PORT", "8000"))
 KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip("\"'")
-MODEL = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"   # Google's low-latency model
-BACKUP = "gemini-helium"                                # used when the first one is busy or silent
+MODEL = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
+# The models people can choose: name on the menu, what it suits, Google's name, its code, and how many seconds it may stay silent.
+MODELS = {
+    "fast": ("Fast", "Quick answers for everyday questions", "Gemini 3.5 Flash-Lite" if MODEL == "gemini-3.5-flash-lite" else MODEL, MODEL, 15),
+    "balanced": ("Balanced", "More detailed answers", "Gemini 3.8 Flash", "gemini-3.8-flash", 25),
+    "smart": ("Smart", "For harder questions. Can take a minute", "Gemini Helium", "gemini-helium", 65),
+}
 GEMINI = os.environ.get("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com").rstrip("/")   # changed only in tests
 MAX_BODY = 200_000
 APP_URL = (os.environ.get("APP_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "https://" * bool(os.environ.get("VERCEL_PROJECT_PRODUCTION_URL")) + os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", "")).rstrip("/")
@@ -82,7 +87,7 @@ def as_problem(error):
     if error.code == 402:
         return Problem("The Gemini account has no credit left. The site owner should check billing in Google AI Studio.")
     if error.code == 404:
-        return Problem(f"The Gemini model {MODEL} was not found. The site owner should check GEMINI_MODEL.")
+        return Problem("The Gemini model was not found. The site owner should check GEMINI_MODEL.")
     if error.code == 429:
         return Problem("The Gemini limit is reached for now. Try again in a minute, or tomorrow if it continues.")
     if error.code >= 500:
@@ -90,25 +95,30 @@ def as_problem(error):
     return Problem("Gemini could not answer that. Try asking it another way.")
 
 
-def connect(body):
-    """Opens the request. Goes to the backup model if the first is overloaded, over its limit, missing or silent."""
-    for model, wait in ((MODEL, 15), (BACKUP, 75)):
+def connect(body, choice, used):
+    """Opens the request with the chosen model. Tries the others if it is overloaded, over its limit, missing or silent. Notes the one that answered in used."""
+    order = [choice] + [m for m in MODELS if m != choice]
+    for key in order:
+        model, wait = MODELS[key][3:]
         request = urllib.request.Request(
             f"{GEMINI}/v1beta/models/{model}:streamGenerateContent?alt=sse",
             data=json.dumps(body).encode(),
             headers={"Content-Type": "application/json", "x-goog-api-key": KEY},
         )
         try:
-            return urllib.request.urlopen(request, timeout=wait)
+            response = urllib.request.urlopen(request, timeout=wait)
+            used["model"] = key
+            return response
         except OSError as error:                         # HTTPError and timeouts are both OSError
             code = getattr(error, "code", None)
-            if model == BACKUP or code not in (None, 404, 429, 500, 503, 504):
+            if key == order[-1] or code not in (None, 404, 429, 500, 503, 504):
                 raise
-            print(f"{model} did not answer, trying {BACKUP}:", code or type(error).__name__, flush=True)
+            print(f"{model} did not answer, trying the next model:", code or type(error).__name__, flush=True)
 
 
-def chat(results, turns):
-    """Yields Gemini's answer piece by piece."""
+def chat(results, turns, choice="fast", used=None):
+    """Yields Gemini's answer piece by piece. used, a dict, receives the model that answered."""
+    used = {} if used is None else used
     if not KEY:
         raise Problem("No Gemini key is set. The site owner should set GEMINI_API_KEY and restart the site.")
     about = "Results of the uploaded file:\n" + json.dumps(results, ensure_ascii=False) if results else "No file has been uploaded yet."
@@ -124,7 +134,7 @@ def chat(results, turns):
     }
     reason, said, start = "", False, time.time()
     try:
-        with connect(body) as response:
+        with connect(body, choice, used) as response:
             opened = time.time() - start
             for line in response:
                 if not line.startswith(b"data:"):
@@ -140,7 +150,7 @@ def chat(results, turns):
                     for piece in candidate.get("content", {}).get("parts", []):
                         if piece.get("text") and not piece.get("thought"):
                             if not said:
-                                print(f"Gemini timing: connected after {opened:.1f} s, first words after {time.time() - start:.1f} s", flush=True)
+                                print(f"Gemini timing ({used['model']}): connected after {opened:.1f} s, first words after {time.time() - start:.1f} s", flush=True)
                             said = True
                             yield piece["text"]
     except (OSError, ValueError) as error:   # URLError, HTTPError and timeouts are all OSError
@@ -159,7 +169,10 @@ def read_chat(body):
     results = data.get("results")
     if results is not None and not isinstance(results, dict):
         raise ValueError("results")
-    return results, turns
+    choice = data.get("model") or "fast"
+    if type(choice) is not str or choice not in MODELS:
+        raise ValueError("model")
+    return results, turns, choice
 
 
 BY_PERSON = auth.Window("chat", PERSON_LIMIT, PERSON_WINDOW, "You have asked many questions in a short time. Try again in a few minutes.")
@@ -267,7 +280,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/files":
             return self.reply(200, {"files": auth.store.files(user["id"])})
         if path == "/api/ai":
-            return self.reply(200, {"ready": bool(KEY)})
+            return self.reply(200, {"ready": bool(KEY), "models": [{"id": k, "label": m[0], "about": m[1], "name": m[2]} for k, m in MODELS.items()]})
         send()
 
     def guarded(self, work, *values):
@@ -366,14 +379,15 @@ class Handler(SimpleHTTPRequestHandler):
             except auth.Refused as stop:
                 return self.reply(429, {"error": str(stop)})
         try:
-            self.stream(chat(*work))
+            used = {}
+            self.stream(chat(*work, used), used)
         except Problem as problem:
             self.reply(502, {"error": str(problem)})
         except (BrokenPipeError, ConnectionResetError):   # the user pressed Stop or closed the page
             pass
 
-    def stream(self, pieces):
-        """Sends one JSON object per line: text pieces, then done or error."""
+    def stream(self, pieces, used):
+        """Sends one JSON object per line: the model that answers with the first text, more text, then done or error."""
         first = next(pieces, "")      # problems before any text are reported as a normal error
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson")
@@ -385,7 +399,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.wfile.write(json.dumps(data).encode() + b"\n")
             self.wfile.flush()
         try:
-            line({"text": first})
+            line({"text": first, "model": used.get("model")})
             for text in pieces:
                 line({"text": text})
             line({"done": True})

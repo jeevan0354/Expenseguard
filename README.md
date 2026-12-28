@@ -43,7 +43,7 @@ It also helps with what was **not** flagged, because not flagged does not mean c
 It works in two ways:
 
 - **Built-in guide (default):** answers come from the results and `guide.js`. Nothing is sent anywhere, and no key is needed.
-- **Gemini (with a key):** every answer comes live from Google's Gemini server. If Gemini cannot answer, the chat says why and offers to try again.
+- **Gemini (with a key):** every answer comes live from Google's Gemini server. If Gemini cannot answer, the chat says why and offers to try again. A menu switches between Fast (Gemini 3.5 Flash-Lite), Balanced (Gemini 3.8 Flash) and Smart (Gemini Helium). If the chosen one does not respond, another answers and the chat says so.
 
 When Gemini is on, your questions and part of the results, flagged and not flagged, are sent to Google. Vendor names are replaced with codes, but company names, amounts and descriptions are sent. **On Google's free plan, Google may use this content to improve its products, so use a paid plan for confidential files.** The AI cannot add or remove a flag, and it can be wrong.
 
@@ -74,7 +74,7 @@ GitHub Pages and other hosts for static files also show the website, but without
 | `MONGODB_URI` | The connection string from Atlas. Accounts need it online. | none |
 | `MONGODB_PASSWORD` | The database user's password. When set, it is put into `MONGODB_URI` for you, whatever password is written there. | none |
 | `GEMINI_API_KEY` | Your key from [Google AI Studio](https://aistudio.google.com/api-keys). Without it, the built-in guide answers. | none |
-| `GEMINI_MODEL` | The Gemini model | `gemini-3.5-flash-lite` |
+| `GEMINI_MODEL` | The model behind Fast. The others are listed in `app.py`. | `gemini-3.5-flash-lite` |
 | `APP_URL` | The website's public address | worked out |
 | `DATA_DIR` | Folder for the accounts file on your own computer | `userdata` |
 | `AI_DAILY_LIMIT` | Most questions a day for the whole site | 500 |

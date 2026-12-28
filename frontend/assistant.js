@@ -114,7 +114,7 @@
 
   /* context(): current results or null. forAi(): the results to send, with a hide/show pair for private names. */
   function create({ context, forAi }) {
-    const $ = id => document.getElementById(id), box = $("bot"), log = $("bot-log"); let turns = [], subject = null, seen = null, ai = false, busy = null, fileKey = "";
+    const $ = id => document.getElementById(id), box = $("bot"), log = $("bot-log"); let turns = [], subject = null, seen = null, ai = false, busy = null, fileKey = "", models = [], model = "fast";
     const add = (who, html) => { const d = document.createElement("div"); d.className = "msg " + who; d.innerHTML = html; log.append(d); log.scrollTop = log.scrollHeight; return d; };
     function chips() {
       const c = context(), i = c && (c.selected || c.items[0]);
@@ -128,16 +128,31 @@
     }
     const show = open => { box.hidden = !open; $("bot-open").setAttribute("aria-expanded", open); if (open) { refresh(); $("bot-input").focus(); } else $("bot-open").focus(); };
 
+    /* The model menu. The choice is kept in this browser. */
+    const named = id => models.find(m => m.id === id), menu = (open, back) => { $("bot-models").hidden = !open; $("bot-model").setAttribute("aria-expanded", open); if (open) $("bot-models").querySelector("[aria-checked=true]").focus(); else if (back) $("bot-model").focus(); };
+    function drawModels() {
+      $("bot-pick").hidden = !ai || models.length < 2; if ($("bot-pick").hidden) return; if (!named(model)) model = models[0].id;
+      $("bot-model").firstElementChild.textContent = named(model).label; $("bot-model").setAttribute("aria-label", `Model: ${named(model).label}. Change model`);
+      $("bot-models").innerHTML = models.map(m => `<button type="button" role="menuitemradio" tabindex="-1" aria-checked="${m.id === model}" data-model="${esc(m.id)}"><strong>${esc(m.label)}</strong><small>${esc(m.about)}</small><small>${esc(m.name)}</small></button>`).join("");
+    }
+    $("bot-model").addEventListener("click", () => menu($("bot-models").hidden));
+    $("bot-models").addEventListener("click", e => { const b = e.target.closest("[data-model]"); if (!b) return; model = b.dataset.model; try { localStorage.setItem("expenseguard:model", model); } catch {} drawModels(); menu(false, true); });
+    $("bot-pick").addEventListener("keydown", e => {
+      if ($("bot-models").hidden) return; const all = [...$("bot-models").children], at = all.indexOf(document.activeElement), to = { ArrowDown: at + 1, ArrowUp: at - 1 + all.length, Home: 0, End: all.length - 1 }[e.key];
+      if (to !== undefined) { e.preventDefault(); all[to % all.length].focus(); } else if (e.key === "Escape") { e.stopPropagation(); menu(false, true); } else if (e.key === "Tab") menu(false);
+    });
+    document.addEventListener("click", e => { if (!$("bot-models").hidden && !e.target.closest("#bot-pick")) menu(false); });
     const sending = on => { box.classList.toggle("working", on); $("bot-send").classList.toggle("busy", on); $("bot-send").setAttribute("aria-label", on ? "Stop" : "Send"); };
     async function viaAi(question, bubble) {
-      const c = context(), { results, hide, back } = forAi(question), stop = new AbortController(); busy = stop; sending(true); let text = "";
+      const c = context(), { results, hide, back } = forAi(question), stop = new AbortController(), chosen = model; let by = chosen; busy = stop; sending(true); let text = "";
       try {
-        const res = await fetch("api/chat", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ results: c ? results : null, messages: [...turns.slice(-12), { role: "user", text: question }].map(t => ({ role: t.role, text: hide(t.text) })) }) });
+        const res = await fetch("api/chat", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: chosen, results: c ? results : null, messages: [...turns.slice(-12), { role: "user", text: question }].map(t => ({ role: t.role, text: hide(t.text) })) }) });
         if (res.status === 401) { location.assign("/login"); return null; } if (!res.ok) throw new Error((await res.json()).error || "The AI service returned an error.");
         const reader = res.body.getReader(), decode = new TextDecoder(); let rest = "", done = false;
         for (;;) { const part = await reader.read(); if (part.done) break; rest += decode.decode(part.value, { stream: true }); const lines = rest.split("\n"); rest = lines.pop();
-          for (const l of lines) { if (!l) continue; const m = JSON.parse(l); if (m.error) throw new Error(m.error); if (m.done) done = true; if (m.text) { text += m.text; bubble.innerHTML = format(back(text)); log.scrollTop = log.scrollHeight; } } }
-        if (!done) throw new Error("The answer was cut off. Ask again."); return back(text);
+          for (const l of lines) { if (!l) continue; const m = JSON.parse(l); if (m.error) throw new Error(m.error); if (m.done) done = true; if (m.model) by = m.model; if (m.text) { text += m.text; bubble.innerHTML = format(back(text)); log.scrollTop = log.scrollHeight; } } }
+        if (!done) throw new Error("The answer was cut off. Ask again.");
+        if (by !== chosen && named(by) && named(chosen)) bubble.insertAdjacentHTML("beforeend", `<p class="by">${esc(named(chosen).label)} did not respond, so ${esc(named(by).label)} answered this.</p>`); return back(text);
       } catch (e) {
         if (e.name === "AbortError") { bubble.innerHTML = format((back(text) || "") + "\n\nStopped."); return text ? back(text) : null; }
         bubble.innerHTML = `<p class="bad">${esc(e instanceof TypeError || e instanceof SyntaxError ? "The assistant could not be reached." : e.message)}</p><div class="acts"><button type="button">Try again</button></div>`; bubble.querySelector("button").addEventListener("click", () => ask(question)); bubble.failed = true; return null;
@@ -158,7 +173,7 @@
     $("bot-form").addEventListener("submit", e => { e.preventDefault(); if (busy) busy.abort(); else ask($("bot-input").value); });
     $("bot-chips").addEventListener("click", e => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); });
     document.addEventListener("click", e => { const b = e.target.closest("[data-ask]"); if (b) { document.body.classList.remove("open-detail"); show(true); ask(b.dataset.ask); } });
-    return { connected(on) { ai = on; if (!box.hidden) refresh(); }, changed() { if (!box.hidden) refresh(); } };
+    return { connected(on, list) { ai = on; models = list || []; try { model = localStorage.getItem("expenseguard:model") || model; } catch {} drawModels(); if (!box.hidden) refresh(); }, changed() { if (!box.hidden) refresh(); } };
   }
   root.ExpenseGuardAssistant = { create, reply, format, pick, sampleSize };
 })(typeof window !== "undefined" ? window : globalThis);

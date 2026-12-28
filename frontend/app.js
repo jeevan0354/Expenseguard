@@ -43,6 +43,6 @@
   const tip = e => { if (e.target.id === "chart") return; const t = e.target.closest && e.target.closest("[data-tip]"), el = $("tip"); el.hidden = !t; if (!t) return; el.textContent = t.dataset.tip; const r = t.getBoundingClientRect(); el.style.left = Math.max(8, Math.min(r.left + r.width / 2 - el.offsetWidth / 2, innerWidth - el.offsetWidth - 8)) + "px"; el.style.top = (r.top - el.offsetHeight - 6 > 4 ? r.top - el.offsetHeight - 6 : r.bottom + 6) + "px"; };
   document.addEventListener("pointerover", tip); document.addEventListener("focusin", tip);
   addEventListener("pageshow", e => { if (e.persisted) location.reload(); });   // the Back button must not bring back a signed-out page
-  if (/^http/.test(location.protocol)) fetch("api/ai").then(r => (r.ok ? r.json() : null)).then(r => bot.connected(!!(r && r.ready))).catch(() => {});
+  if (/^http/.test(location.protocol)) fetch("api/ai").then(r => (r.ok ? r.json() : null)).then(r => bot.connected(!!(r && r.ready), r && r.models)).catch(() => {});
   if (location.hash) history.replaceState(null, "", location.pathname + location.search); show("start");
 })();

@@ -30,12 +30,15 @@ PUBLIC = "--public" in sys.argv or bool(os.environ.get("VERCEL"))
 PORT = int(os.environ.get("PORT", "8000"))
 KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip("\"'")
 MODEL = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
-# The models people can choose: name on the menu, what it suits, Google's name, its code, and how many seconds it may stay silent.
+# The models people can choose: name on the menu, what it suits, Google's name, its code, how many seconds it may stay silent, and how long it thinks.
 MODELS = {
-    "fast": ("Fast", "Quick answers for everyday questions", "Gemini 3.5 Flash-Lite" if MODEL == "gemini-3.5-flash-lite" else MODEL, MODEL, 15),
-    "balanced": ("Balanced", "More detailed answers", "Gemini 3.8 Flash", "gemini-3.8-flash", 25),
-    "smart": ("Smart", "For harder questions. Can take a minute", "Gemini Helium", "gemini-helium", 65),
+    "fast": ("Fast", "Quick answers for everyday questions", "Gemini 3.5 Flash-Lite" if MODEL == "gemini-3.5-flash-lite" else MODEL, MODEL, 15, "low"),
+    "balanced": ("Balanced", "More detailed answers", "Gemini 3.8 Flash", "gemini-3.8-flash", 5, "low"),
+    "smart": ("Smart", "For harder questions. Can take a minute", "Gemini Helium", "gemini-helium", 8, "low"),
 }
+MENU = tuple(MODELS)
+for _id, _model, _level in (("t1", "gemini-3.5-flash-lite", "high"), ("t2", "gemini-3.6-flash", "low"), ("t3", "gemini-3.1-flash-lite", "high"), ("t4", "gemini-3.5-flash-lite", "medium"), ("t5", "gemini-3-flash-preview", "low")):   # temporary speed test
+    MODELS[_id] = (_id, "", _id, _model, 25, _level)
 GEMINI = os.environ.get("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com").rstrip("/")   # changed only in tests
 MAX_BODY = 200_000
 APP_URL = (os.environ.get("APP_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "https://" * bool(os.environ.get("VERCEL_PROJECT_PRODUCTION_URL")) + os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", "")).rstrip("/")
@@ -98,8 +101,10 @@ def as_problem(error):
 def connect(body, choice, used):
     """Opens the request with the chosen model. Tries the others if it is overloaded, over its limit, missing or silent. Notes the one that answered in used."""
     order = [choice] + [m for m in MODELS if m != choice]
+    order = [choice] if choice not in MENU else [m for m in order if m in MENU]
     for key in order:
-        model, wait = MODELS[key][3:]
+        model, wait, level = MODELS[key][3:]
+        body["generationConfig"]["thinkingConfig"]["thinkingLevel"] = level
         request = urllib.request.Request(
             f"{GEMINI}/v1beta/models/{model}:streamGenerateContent?alt=sse",
             data=json.dumps(body).encode(),
@@ -280,7 +285,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/files":
             return self.reply(200, {"files": auth.store.files(user["id"])})
         if path == "/api/ai":
-            return self.reply(200, {"ready": bool(KEY), "models": [{"id": k, "label": m[0], "about": m[1], "name": m[2]} for k, m in MODELS.items()]})
+            return self.reply(200, {"ready": bool(KEY), "models": [{"id": k, "label": m[0], "about": m[1], "name": m[2]} for k, m in MODELS.items() if k in MENU]})
         send()
 
     def guarded(self, work, *values):

@@ -114,7 +114,7 @@
 
   /* context(): current results or null. forAi(): the results to send, with a hide/show pair for private names. */
   function create({ context, forAi }) {
-    const $ = id => document.getElementById(id), box = $("bot"), log = $("bot-log"); let turns = [], subject = null, seen = null, ai = false, busy = null, fileKey = "", models = [], model = "fast";
+    const $ = id => document.getElementById(id), box = $("bot"), log = $("bot-log"); let turns = [], subject = null, seen = null, ai = false, busy = null, fileKey = "", models = [], model = "fast", person = "";
     const add = (who, html) => { const d = document.createElement("div"); d.className = "msg " + who; d.innerHTML = html; log.append(d); log.scrollTop = log.scrollHeight; return d; };
     function chips() {
       const c = context(), i = c && (c.selected || c.items[0]);
@@ -122,8 +122,9 @@
       $("bot-chips").innerHTML = list.map(t => `<button type="button">${esc(t)}</button>`).join(""); box.classList.toggle("fresh", log.children.length < 2);
     }
     function refresh() {   // a new file starts a new conversation
-      const c = context(), k = c ? c.file + c.checked : ""; if (k !== fileKey || !log.children.length) { fileKey = k; turns = []; subject = seen = null; log.innerHTML = ""; add("bot hello", "<h3>Hello, how can I help?</h3>" + format(c ? `I have the results for **${c.file}**: ${c.items.length.toLocaleString("en-IN")} of ${c.checked.toLocaleString("en-IN")} ${thing(c, c.checked)} flagged. Ask me for audit or financial suggestions.` : "I can give audit and financial suggestions. Upload a file to ask about its results, or ask a general question.")); }
+      const c = context(), k = c ? c.file + c.checked : ""; if (k !== fileKey || !log.children.length) { fileKey = k; turns = []; subject = seen = null; log.innerHTML = ""; add("bot hello", `<span class="star" aria-hidden="true"></span><h3>${person ? `What's next, ${esc(person)}?` : "What's next?"}</h3>` + format(c ? `I have the results for **${c.file}**: ${c.items.length.toLocaleString("en-IN")} of ${c.checked.toLocaleString("en-IN")} ${thing(c, c.checked)} flagged. Ask me for audit or financial suggestions.` : "I can give audit and financial suggestions. Upload a file to ask about its results, or ask a general question.")); }
       if (c && c.selected && c.selected.id !== seen) { seen = c.selected.id; subject = c.selected; }
+      $("bot-file").textContent = c ? `Using '${c.file}'` : "No file uploaded yet"; $("bot-file").className = c ? "on" : "";
       $("bot-live").textContent = ai ? "Powered by Gemini" : "Gemini is not connected yet. Using the built-in guide."; $("bot-live").className = ai ? "on" : ""; $("bot-about").textContent = ai ? "Your questions and part of the results, flagged and not flagged, are sent to Gemini, Google's AI. Vendor names are replaced with codes. On Google's free plan, Google may use what is sent to improve its products." : "Answers come from your results and a built-in audit guide. Nothing is sent anywhere."; chips();
     }
     const show = open => { box.hidden = !open; $("bot-open").setAttribute("aria-expanded", open); if (open) { refresh(); $("bot-input").focus(); } else $("bot-open").focus(); };
@@ -173,7 +174,7 @@
     $("bot-form").addEventListener("submit", e => { e.preventDefault(); if (busy) busy.abort(); else ask($("bot-input").value); });
     $("bot-chips").addEventListener("click", e => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); });
     document.addEventListener("click", e => { const b = e.target.closest("[data-ask]"); if (b) { document.body.classList.remove("open-detail"); show(true); ask(b.dataset.ask); } });
-    return { connected(on, list) { ai = on; models = list || []; try { model = localStorage.getItem("expenseguard:model") || model; } catch {} drawModels(); if (!box.hidden) refresh(); }, changed() { if (!box.hidden) refresh(); } };
+    return { connected(on, list) { ai = on; models = list || []; try { model = localStorage.getItem("expenseguard:model") || model; } catch {} drawModels(); if (!box.hidden) refresh(); }, changed() { if (!box.hidden) refresh(); }, meet(name) { person = name.split(" ")[0]; if (log.children.length < 2) log.innerHTML = ""; if (!box.hidden) refresh(); } };
   }
   root.ExpenseGuardAssistant = { create, reply, format, pick, sampleSize };
 })(typeof window !== "undefined" ? window : globalThis);

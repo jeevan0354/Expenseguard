@@ -30,7 +30,7 @@
       review.open(set); show("report"); profile.analysed(file, review.summary());
     } catch (e) { if (mine !== run) return; if (e instanceof RangeError || /memory|allocation/i.test(e.message)) e = new Error("This file needs more memory than the browser has. Close other tabs, or split the file into smaller periods."); show("start"); say(e.constructor === Error ? e.message : "This file could not be read. Save it as .xlsx or CSV and try again.", true); }
   }
-  const profile = window.ExpenseGuardProfile.create({ open, goTo: show, changed: me => { review.owner(me); if (!$("report").hidden) review.report(); } });
+  const profile = window.ExpenseGuardProfile.create({ open, goTo: show, changed: me => { bot.meet(me.name); review.owner(me); if (!$("report").hidden) review.report(); } });
   $("file").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; open(f); });
   const drop = $("drop"); ["dragenter", "dragover"].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); })); ["dragleave", "drop"].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); })); document.addEventListener("drop", e => open(e.dataTransfer.files[0]));
   $("template").addEventListener("click", () => save("expenseguard_template.csv", window.ExpenseGuardLedger.TEMPLATE));
